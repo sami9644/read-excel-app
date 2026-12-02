@@ -48,6 +48,36 @@ def login():
 def dash():
     return render_template("admin/dash.html")
 
+@adminbp.route("/students")
+@login_required
+def students():
+    query = '''
+    SELECT
+        s.studid,
+        s.fullname,
+        s.phone,
+        s.birthdate,
+        s.cefr,
+        s.paiduntil,
+        COUNT(a.audioid) AS audio_count
+    FROM students s
+    LEFT JOIN audiorec a
+        ON s.studid = a.student
+    GROUP BY
+        s.studid,
+        s.fullname,
+        s.phone,
+        s.birthdate,
+        s.cefr,
+        s.paiduntil
+    ORDER BY s.fullname ASC;
+    '''
+    with db() as conn:
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute(query)
+        students_list = cur.fetchall()
+    return render_template("admin/students.html", students=students_list)
+
 @adminbp.route("/passages")
 @login_required
 def passages():
