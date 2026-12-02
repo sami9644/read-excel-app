@@ -85,6 +85,10 @@ body[data-t=forest]{--a:#65a30d;--b:#a3e635;--bg1:#0f3d22;--bg2:#3b2a14}
 <body data-t="space">
 <div id="bg"></div>
 <main class="relative z-10 mx-auto flex min-h-screen max-w-xl flex-col gap-4 px-4 py-5">
+  <div id="topbar" class="hidden flex items-center justify-between gap-3">
+    <button class="btn !py-2 !px-4 !text-sm !rounded-xl" id="topBack">⬅ Back</button>
+    <span id="topMode" class="text-xs uppercase tracking-wider opacity-75 font-semibold"></span>
+  </div>
   <header id="hud" class="hidden glass !py-3">
     <div class="mb-2 flex items-center justify-between text-sm font-semibold">
       <span id="hname"></span><span id="hscore"></span>
@@ -113,7 +117,7 @@ body[data-t=forest]{--a:#65a30d;--b:#a3e635;--bg1:#0f3d22;--bg2:#3b2a14}
 
 <script>
 var DATA = {
-  space:{name:"Space Exploration",icon:"🚀",blurb:"Rockets, moons and silent footprints",
+  space:{theme:"space",name:"Space Exploration",icon:"🚀",blurb:"Rockets, moons and silent footprints",
     lines:["Astronauts travel to space in rockets.",
       "To escape Earth’s pull, a rocket must fly about 28,000 kilometers per hour.",
       "The Moon has no air, so astronauts wear special suits to breathe.",
@@ -122,7 +126,7 @@ var DATA = {
       {t:"sort",x:"Footprints last on the Moon because there is no ___ to blow them ___.",w:["wind","away","rain","closer"],a:["wind","away"],s:3},
       {t:"tf",q:"A rocket can leave Earth by flying very slowly.",a:false,s:1},
       {t:"mc",q:"About how fast must a rocket fly to escape Earth?",o:["28 km per hour","28,000 km per hour","280 km per hour"],a:1,s:1}]},
-  ocean:{name:"Deep Ocean Mystery",icon:"🐙",blurb:"Dark water and glowing creatures",
+  ocean:{theme:"ocean",name:"Deep Ocean Mystery",icon:"🐙",blurb:"Dark water and glowing creatures",
     lines:["Far below the waves, the deep ocean is dark and cold.",
       "Sunlight cannot reach deeper than about 1,000 meters.",
       "Some animals make their own light, called bioluminescence, to find food and friends.",
@@ -131,7 +135,7 @@ var DATA = {
       {t:"sort",x:"Some animals make their own ___ to find ___ and friends.",w:["light","food","sound","sand"],a:["light","food"],s:2},
       {t:"tf",q:"Sunlight reaches the bottom of the deep ocean.",a:false,s:1},
       {t:"mc",q:"What is making your own light called?",o:["Evaporation","Photosynthesis","Bioluminescence"],a:2,s:2}]},
-  forest:{name:"The Ancient Rainforest",icon:"🦜",blurb:"Four layers of green, wet life",
+  forest:{theme:"forest",name:"The Ancient Rainforest",icon:"🦜",blurb:"Four layers of green, wet life",
     lines:["The ancient rainforest has four layers.",
       "Tall emergent trees poke above the canopy, where most animals live.",
       "Below it, the understory is dim and green, and the forest floor is dark.",
@@ -139,16 +143,232 @@ var DATA = {
     qs:[{t:"mc",q:"Where do most rainforest animals live?",o:["The canopy","The forest floor","Under the soil"],a:0,s:1},
       {t:"sort",x:"Fallen leaves ___ quickly in the warm, wet air and ___ the soil.",w:["rot","feed","freeze","dry"],a:["rot","feed"],s:3},
       {t:"tf",q:"The forest floor is bright and sunny.",a:false,s:2},
-      {t:"mc",q:"How many layers does the rainforest have?",o:["Two","Three","Four"],a:2,s:0}]}
+      {t:"mc",q:"How many layers does the rainforest have?",o:["Two","Three","Four"],a:2,s:0}]},
+
+  // 20 New Passages
+  volcano:{theme:"forest",name:"Fiery Volcanoes",icon:"🌋",blurb:"Hot magma beneath the crust",
+    lines:["Deep inside Earth, rock gets so hot it melts into magma.",
+      "When magma pushes up through a crack in the crust, it is called lava.",
+      "Some volcanoes erupt with loud booms and ash clouds.",
+      "Over time, cooled lava can build new islands in the sea."],
+    qs:[{t:"mc",q:"What is melted rock called when it reaches the surface?",o:["Magma","Lava","Pebble"],a:1,s:1},
+      {t:"sort",x:"Cooled ___ can build new ___ in the sea.",w:["lava","islands","snow","boats"],a:["lava","islands"],s:3},
+      {t:"tf",q:"Volcanoes only ever erupt silently.",a:false,s:2},
+      {t:"mc",q:"Where does magma form?",o:["Deep inside Earth","High in the clouds","On the ocean top"],a:0,s:0}]},
+  bees:{theme:"forest",name:"Busy Honeybees",icon:"🐝",blurb:"Dances, pollen and golden hives",
+    lines:["Honeybees visit flowers to sip sweet nectar and gather pollen.",
+      "Back at the hive, they turn nectar into golden honey.",
+      "Scout bees do a special waggle dance to show where good flowers are.",
+      "By moving pollen, bees help plants make seeds and fruit."],
+    qs:[{t:"mc",q:"How do scout bees share where good flowers are?",o:["By singing loudly","With a waggle dance","By flashing lights"],a:1,s:2},
+      {t:"sort",x:"Bees turn nectar into golden ___ and help plants make ___.",w:["honey","seeds","sand","clouds"],a:["honey","seeds"],s:1},
+      {t:"tf",q:"Bees harm plants by moving pollen.",a:false,s:3},
+      {t:"mc",q:"What do bees sip from flowers?",o:["Sweet nectar","Salt water","Tree bark"],a:0,s:0}]},
+  arctic:{theme:"ocean",name:"Frozen Arctic",icon:"🐻‍❄️",blurb:"Sea ice, polar bears and long nights",
+    lines:["The Arctic is a cold region around the North Pole.",
+      "Polar bears have thick fur and a layer of fat to stay warm on sea ice.",
+      "In winter, the sun can stay below the horizon for weeks.",
+      "In summer, daylight lasts almost all day and night."],
+    qs:[{t:"mc",q:"What helps polar bears stay warm?",o:["Thick fur and fat","Bright feathers","Sandy burrows"],a:0,s:1},
+      {t:"sort",x:"In summer, ___ lasts almost all day and ___.",w:["daylight","night","winter","storms"],a:["daylight","night"],s:3},
+      {t:"tf",q:"The Arctic is located around the South Pole.",a:false,s:0},
+      {t:"mc",q:"What happens to the sun during Arctic winter?",o:["It shines all night","It stays below the horizon for weeks","It turns green"],a:1,s:2}]},
+  mars:{theme:"space",name:"Red Planet Mars",icon:"🔴",blurb:"Dusty canyons and robot rovers",
+    lines:["Mars is the fourth planet from the Sun and looks red from rusty dust.",
+      "It has giant volcanoes and a canyon much longer than the Grand Canyon.",
+      "Because it is too cold for liquid water to stay on top, scientists send rovers to explore.",
+      "Rovers roll over rocks, take photos, and test the soil."],
+    qs:[{t:"mc",q:"Why does Mars look red?",o:["Red oceans","Rusty dust","Red trees"],a:1,s:0},
+      {t:"sort",x:"Rovers roll over ___, take ___, and test the soil.",w:["rocks","photos","waves","clouds"],a:["rocks","photos"],s:3},
+      {t:"tf",q:"Mars is the first planet from the Sun.",a:false,s:0},
+      {t:"mc",q:"Who explores Mars up close for scientists?",o:["Rovers","Submarines","Sailboats"],a:0,s:2}]},
+  coral:{theme:"ocean",name:"Coral Reef Cities",icon:"🐠",blurb:"Colorful homes under warm waves",
+    lines:["Coral reefs grow in warm, shallow ocean water.",
+      "Tiny animals called coral polyps build hard limestone cups around themselves.",
+      "Thousands of fish, crabs, and sea turtles hide and hunt in the reef.",
+      "Storms and very warm water can stress corals and bleach their color."],
+    qs:[{t:"mc",q:"What kind of water do coral reefs grow in?",o:["Warm, shallow water","Frozen mountain lakes","Desert puddles"],a:0,s:0},
+      {t:"sort",x:"Tiny coral polyps build hard ___ cups around ___.",w:["limestone","themselves","plastic","wooden"],a:["limestone","themselves"],s:1},
+      {t:"tf",q:"No fish live near coral reefs.",a:false,s:2},
+      {t:"mc",q:"What can stress corals and bleach their color?",o:["Very warm water","Gentle breezes","Moonlight"],a:0,s:3}]},
+  clouds:{theme:"space",name:"Sky Full of Clouds",icon:"☁️",blurb:"Floating water drops and rain",
+    lines:["Clouds form when warm air rises, cools down, and turns water vapor into tiny drops.",
+      "Fluffy cumulus clouds often mean fair weather on sunny afternoons.",
+      "Dark, thick nimbostratus clouds can bring steady rain or snow.",
+      "Fog is simply a cloud resting right near the ground."],
+    qs:[{t:"mc",q:"What is fog?",o:["A cloud near the ground","Frozen hail","A shooting star"],a:0,s:3},
+      {t:"sort",x:"Fluffy ___ clouds often mean ___ weather.",w:["cumulus","fair","stormy","icy"],a:["cumulus","fair"],s:1},
+      {t:"tf",q:"Clouds are made of solid rock.",a:false,s:0},
+      {t:"mc",q:"Which clouds can bring steady rain or snow?",o:["Dark, thick nimbostratus","Tiny wisps","Pink sunset streaks"],a:0,s:2}]},
+  owls:{theme:"forest",name:"Silent Night Owls",icon:"🦉",blurb:"Soft feathers and sharp night eyes",
+    lines:["Many owls hunt at night when the forest is quiet.",
+      "Special fringed feathers let them flap with almost no sound.",
+      "Owls have big eyes that gather light and can turn their heads far around.",
+      "They swallow small prey whole and cough up pellets of fur and bones."],
+    qs:[{t:"mc",q:"Why can owls fly so quietly?",o:["Fringed feathers","Rubber boots","Tiny wings"],a:0,s:1},
+      {t:"sort",x:"Owls cough up ___ of fur and ___.",w:["pellets","bones","leaves","shells"],a:["pellets","bones"],s:3},
+      {t:"tf",q:"Owls can turn their heads a little bit farther than humans.",a:true,s:2},
+      {t:"mc",q:"When do many owls hunt?",o:["At night","Only at noon","Under water"],a:0,s:0}]},
+  whales:{theme:"ocean",name:"Songs of Humpback Whales",icon:"🐋",blurb:"Deep ocean tunes and long trips",
+    lines:["Humpback whales travel thousands of miles between feeding and warm breeding waters.",
+      "Male humpbacks sing long, repeating songs that travel far through water.",
+      "Sound moves faster and farther in water than it does in air.",
+      "Whales use their broad tail flukes to push themselves forward."],
+    qs:[{t:"mc",q:"How does sound travel in water compared to air?",o:["Faster and farther","Slower and shorter","Not at all"],a:0,s:2},
+      {t:"sort",x:"Whales use their broad tail ___ to push themselves ___.",w:["flukes","forward","fins","backward"],a:["flukes","forward"],s:3},
+      {t:"tf",q:"Humpback whales stay in one tiny pond all year.",a:false,s:0},
+      {t:"mc",q:"What are male humpbacks famous for?",o:["Singing long songs","Building nests","Climbing rocks"],a:0,s:1}]},
+  comets:{theme:"space",name:"Icy Comets",icon:"☄️",blurb:"Dirty snowballs with glowing tails",
+    lines:["Comets are chunks of ice, dust, and rock left over from early space.",
+      "Most stay far away from the Sun until their orbit pulls them closer.",
+      "Heat from the Sun melts some ice into gas and dust, forming a glowing tail.",
+      "A comet’s tail always points away from the Sun because of solar wind."],
+    qs:[{t:"mc",q:"What makes a comet grow a glowing tail near the Sun?",o:["Heat melts ice into gas and dust","It turns on headlights","It hits the Moon"],a:0,s:2},
+      {t:"sort",x:"A comet’s tail always points ___ from the ___.",w:["away","Sun","earth","ocean"],a:["away","Sun"],s:3},
+      {t:"tf",q:"Comets are made only of solid gold.",a:false,s:0},
+      {t:"mc",q:"What pushes the tail away from the Sun?",o:["Solar wind","Ocean tides","Tree roots"],a:0,s:3}]},
+  deserts:{theme:"forest",name:"Desert Survivors",icon:"🌵",blurb:"Dry sands and clever water savers",
+    lines:["Deserts get very little rain each year and can have hot days and cool nights.",
+      "Cacti store water in thick stems and have spines instead of leaves.",
+      "Spines shade the cactus and help stop thirsty animals from biting it.",
+      "Desert foxes have large ears that help release extra body heat."],
+    qs:[{t:"mc",q:"Where does a cactus store water?",o:["In thick stems","Inside its flowers","Under rocks"],a:0,s:1},
+      {t:"sort",x:"Desert foxes have large ___ that help release extra ___.",w:["ears","heat","tails","water"],a:["ears","heat"],s:3},
+      {t:"tf",q:"Cacti have wide leafy blades like banana trees.",a:false,s:1},
+      {t:"mc",q:"What do cactus spines help do?",o:["Shade the plant and deter biters","Catch fish","Make loud music"],a:0,s:2}]},
+  dolphins:{theme:"ocean",name:"Clever Dolphins",icon:"🐬",blurb:"Clicks, whistles and teamwork",
+    lines:["Bottlenose dolphins live in groups called pods and help one another.",
+      "They send out clicks that bounce off objects, a skill called echolocation.",
+      "Listening to the echo tells a dolphin where fish or rocks are located.",
+      "Dolphins also whistle to greet friends and stay together."],
+    qs:[{t:"mc",q:"What is echolocation?",o:["Using sound echoes to find things","Sleeping on land","Changing shell colors"],a:0,s:1},
+      {t:"sort",x:"Dolphins live in groups called ___ and ___ to greet friends.",w:["pods","whistle","nests","bark"],a:["pods","whistle"],s:0},
+      {t:"tf",q:"Dolphins never help other members of their pod.",a:false,s:0},
+      {t:"mc",q:"What do dolphins whistle for?",o:["To greet friends and stay together","To scare away clouds","To dig tunnels"],a:0,s:3}]},
+  saturn:{theme:"space",name:"Ringed Saturn",icon:"🪐",blurb:"Icy rings and giant moons",
+    lines:["Saturn is a giant ball of gas famous for its bright, wide rings.",
+      "Those rings are made of billions of pieces of ice and rock.",
+      "From far away, the pieces look like smooth bands spinning around the planet.",
+      "Titan is Saturn’s largest moon and even has a thick orange haze."],
+    qs:[{t:"mc",q:"What are Saturn’s rings made of?",o:["Billions of ice and rock pieces","Painted metal","Solid glass walls"],a:0,s:1},
+      {t:"sort",x:"Titan is Saturn’s largest ___ with a thick orange ___.",w:["moon","haze","forest","river"],a:["moon","haze"],s:3},
+      {t:"tf",q:"Saturn is a tiny rocky planet smaller than Earth.",a:false,s:0},
+      {t:"mc",q:"What is Saturn mostly made of?",o:["Gas","Sand","Brick"],a:0,s:0}]},
+  redwoods:{theme:"forest",name:"Towering Redwoods",icon:"🌲",blurb:"Giant trees reaching for the mist",
+    lines:["Coast redwood trees can grow taller than a thirty-story building.",
+      "Thick, reddish bark protects their trunks from fire and bugs.",
+      "Coastal fog rolls in and gives the trees extra moisture to drink.",
+      "Redwoods can live for more than a thousand years."],
+    qs:[{t:"mc",q:"How does thick bark help redwood trees?",o:["Protects from fire and bugs","Helps them walk","Makes them glow"],a:0,s:1},
+      {t:"sort",x:"Coastal ___ gives the trees extra ___ to drink.",w:["fog","moisture","sand","salt"],a:["fog","moisture"],s:2},
+      {t:"tf",q:"Redwoods only live for a few weeks.",a:false,s:3},
+      {t:"mc",q:"How old can redwoods grow to be?",o:["More than a thousand years","Ten days","Two years"],a:0,s:3}]},
+  shipwrecks:{theme:"ocean",name:"Sunken Treasures",icon:"⚓",blurb:"Old ships resting on the seabed",
+    lines:["Long ago, wooden ships sometimes sank in storms or hit hidden reefs.",
+      "On the sea floor, cold water and silt can keep old wood from rotting fast.",
+      "Divers and robots map shipwrecks to learn how people lived and traded.",
+      "Over time, sponges and sea fans turn wrecks into new reefs."],
+    qs:[{t:"mc",q:"Why do divers and robots study shipwrecks?",o:["To learn how people lived and traded","To plant corn","To launch rockets"],a:0,s:2},
+      {t:"sort",x:"Sponges and sea fans turn wrecks into new ___ over ___.",w:["reefs","time","deserts","snow"],a:["reefs","time"],s:3},
+      {t:"tf",q:"Sunken ships never become homes for sea life.",a:false,s:3},
+      {t:"mc",q:"What can slow down rotting on the sea floor?",o:["Cold water and silt","Hot ovens","Strong winds"],a:0,s:1}]},
+  eclipse:{theme:"space",name:"Solar Eclipse",icon:"🌒",blurb:"When the Moon blocks the Sun",
+    lines:["A total solar eclipse happens when the Moon passes right between the Sun and Earth.",
+      "The Moon casts a dark shadow on a narrow path of Earth below.",
+      "In that shadow, day turns dim and stars or planets can peek out.",
+      "You should never look straight at the bright Sun without certified eclipse glasses."],
+    qs:[{t:"mc",q:"What happens during a total solar eclipse?",o:["The Moon passes between Sun and Earth","Earth leaves its orbit","The Sun turns square"],a:0,s:0},
+      {t:"sort",x:"Never look straight at the ___ Sun without ___ glasses.",w:["bright","eclipse","dark","reading"],a:["bright","eclipse"],s:3},
+      {t:"tf",q:"It is safe to stare directly at the bright Sun with bare eyes.",a:false,s:3},
+      {t:"mc",q:"What can appear in the sky when the shadow makes day dim?",o:["Stars or planets","Snowmen","Submarines"],a:0,s:2}]},
+  beavers:{theme:"forest",name:"Master Builders: Beavers",icon:"🦫",blurb:"Dams, lodges and pond habitats",
+    lines:["Beavers use strong front teeth to gnaw down small trees and branches.",
+      "They stack sticks and mud to build dams that slow streams into ponds.",
+      "In the middle of a pond, a beaver lodge has an underwater entrance.",
+      "Underwater doors help keep predators out while beavers stay safe inside."],
+    qs:[{t:"mc",q:"What do beavers use to gnaw down small trees?",o:["Strong front teeth","Long tails","Big ears"],a:0,s:0},
+      {t:"sort",x:"Beavers stack ___ and ___ to build dams.",w:["sticks","mud","bricks","glass"],a:["sticks","mud"],s:1},
+      {t:"tf",q:"A beaver lodge’s underwater entrance helps keep predators out.",a:true,s:3},
+      {t:"mc",q:"What do beaver dams turn flowing streams into?",o:["Ponds","Deserts","Mountains"],a:0,s:1}]},
+  tides:{theme:"ocean",name:"Rising and Falling Tides",icon:"🌊",blurb:"Ocean water pulled by the Moon",
+    lines:["Twice a day along many coasts, the ocean rises up the beach and pulls back.",
+      "Gravity from the Moon and the Sun pulls on Earth’s oceans to make tides.",
+      "At low tide, tide pools appear with starfish, crabs, and sea anemones.",
+      "Creatures in tide pools must handle both salty water and sunny air."],
+    qs:[{t:"mc",q:"What mainly pulls on Earth’s oceans to create tides?",o:["Gravity from the Moon and Sun","Giant fans","Falling leaves"],a:0,s:1},
+      {t:"sort",x:"At ___ tide, tide ___ appear with starfish and crabs.",w:["low","pools","high","waves"],a:["low","pools"],s:2},
+      {t:"tf",q:"Tide pool animals only ever touch dry sand.",a:false,s:3},
+      {t:"mc",q:"How often do tides rise and fall along many coasts?",o:["Twice a day","Once a century","Every ten minutes"],a:0,s:0}]},
+  aurora:{theme:"space",name:"Dancing Northern Lights",icon:"🌌",blurb:"Glowing ribbons in polar skies",
+    lines:["The northern lights, or aurora borealis, shimmer in night skies near the poles.",
+      "Charged particles from the Sun stream toward Earth and hit upper air gases.",
+      "When those gases glow, they paint green, pink, or violet ribbons across the dark.",
+      "Clear, dark skies away from city lights give the best view."],
+    qs:[{t:"mc",q:"What is another name for the northern lights?",o:["Aurora borealis","Milky Way","Ring of Fire"],a:0,s:0},
+      {t:"sort",x:"Gases glow and paint green, pink, or ___ ribbons across the ___.",w:["violet","dark","gold","bright"],a:["violet","dark"],s:2},
+      {t:"tf",q:"Bright city streetlights make faint auroras easier to see.",a:false,s:3},
+      {t:"mc",q:"What do solar particles bump into high up?",o:["Upper air gases","Ocean whales","Tree roots"],a:0,s:1}]},
+  butterflies:{theme:"forest",name:"Butterfly Magic",icon:"🦋",blurb:"From hungry caterpillar to wings",
+    lines:["A butterfly starts life as a tiny egg laid on a host plant.",
+      "A hungry caterpillar hatches, eats leaves, and grows bigger by shedding skin.",
+      "Next, it forms a chrysalis where its body changes in a process called metamorphosis.",
+      "Soon a butterfly emerges, pumps fluid into its wings, and flies off."],
+    qs:[{t:"mc",q:"What is the big body change inside a chrysalis called?",o:["Metamorphosis","Photosynthesis","Erosion"],a:0,s:2},
+      {t:"sort",x:"A hungry ___ hatches, eats ___, and grows bigger.",w:["caterpillar","leaves","beetle","rocks"],a:["caterpillar","leaves"],s:1},
+      {t:"tf",q:"Butterflies hatch straight from eggs with full wings already dry.",a:false,s:3},
+      {t:"mc",q:"Where is a butterfly egg usually laid?",o:["On a host plant","Under a rock","In the ocean"],a:0,s:0}]},
+  kelp:{theme:"ocean",name:"Underwater Kelp Forests",icon:"🌿",blurb:"Tall seaweeds swaying in currents",
+    lines:["Giant kelp grows fast in cool, nutrient-rich coastal waters.",
+      "Unlike trees with roots, kelp holds onto rocks with a root-like holdfast.",
+      "Air-filled bladders called pneumatocysts help kelp blades float toward light.",
+      "Kelp forests shelter sea otters, fish, and snails from rough waves."],
+    qs:[{t:"mc",q:"What holds kelp onto rocks?",o:["A root-like holdfast","Heavy anchors","Sticky glue"],a:0,s:1},
+      {t:"sort",x:"Kelp forests shelter sea ___ and ___ from rough waves.",w:["otters","fish","bears","owls"],a:["otters","fish"],s:3},
+      {t:"tf",q:"Giant kelp can grow quickly in cool coastal waters.",a:true,s:0},
+      {t:"mc",q:"What helps kelp blades float up toward the light?",o:["Air-filled bladders","Heavy stones","Tiny wheels"],a:0,s:2}]}
 };
+
 var LV = {easy:{n:"Cadet",pts:10,time:12},medium:{n:"Explorer",pts:15,time:8},hard:{n:"Captain",pts:20,time:5}};
-var S = {topic:"space",lv:"easy",i:0,score:0,right:0,tm:null};
+var S = {topic:"space",lv:"easy",i:0,score:0,right:0,tm:null,view:"welcome"};
 var $ = function(s){return document.querySelector(s)};
 var scr = $("#screen");
 function T(){return DATA[S.topic]}
 function show(html,cls){scr.innerHTML='<div class="'+(cls||"slide-in")+'">'+html+'</div>'}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function words(t){return t.split(" ").map(function(w){return '<span class="w">'+w+'</span>'}).join(" ")}
+
+function setTopBar(view, label){
+  S.view = view;
+  var tb = $("#topbar");
+  if(view === "welcome"){
+    tb.classList.add("hidden");
+    $("#topMode").textContent = "";
+  } else {
+    tb.classList.remove("hidden");
+    $("#topMode").textContent = label || "";
+  }
+}
+
+function goBack(){
+  clearTimeout(S.tm);
+  if(S.view === "reading"){
+    welcome();
+  } else if(S.view === "question"){
+    if(S.i > 0){
+      S.i--;
+      renderQ();
+    } else {
+      reading();
+    }
+  } else if(S.view === "results"){
+    S.i = Math.max(0, T().qs.length - 1);
+    renderQ();
+  } else {
+    welcome();
+  }
+}
+
+$("#topBack").onclick = goBack;
 
 function mood(m,msg){
   var o=$("#owl"); o.setAttribute("class",m||"");
@@ -188,14 +408,14 @@ function confetti(n){
 }
 
 function welcome(){
-  clearTimeout(S.tm); $("#hud").classList.add("hidden");
-  decorate(S.topic); mood("","Hoot! Pick a story and a level.");
+  clearTimeout(S.tm); $("#hud").classList.add("hidden"); setTopBar("welcome");
+  decorate(T().theme); mood("","Hoot! Pick from "+Object.keys(DATA).length+" stories and a level.");
   var tc=Object.keys(DATA).map(function(k){var d=DATA[k];
     return '<button class="btn tcard opt '+(k===S.topic?"sel":"")+'" data-topic="'+k+'"><span style="font-size:2rem">'+d.icon+'</span><span><b>'+d.name+'</b><small>'+d.blurb+'</small></span></button>'}).join("");
   var lv=Object.keys(LV).map(function(k){
     return '<button class="btn flex-1 '+(k===S.lv?"sel":"")+'" data-lv="'+k+'">'+LV[k].n+'</button>'}).join("");
   show('<div class="glass"><h1 class="mb-1 text-3xl font-bold">Story Quest</h1><p class="mb-4 opacity-90">Read the story, then prove what you know.</p>'+
-    '<div class="mb-4 grid gap-2">'+tc+'</div><p class="mb-2 font-semibold">Choose your level</p><div class="mb-5 flex gap-2">'+lv+'</div>'+
+    '<div class="mb-4 grid max-h-64 gap-2 overflow-y-auto pr-1">'+tc+'</div><p class="mb-2 font-semibold">Choose your level</p><div class="mb-5 flex gap-2">'+lv+'</div>'+
     '<button class="btn go" id="start">Start reading</button></div>');
   scr.querySelectorAll("[data-topic]").forEach(function(b){b.onclick=function(){S.topic=b.dataset.topic;welcome()}});
   scr.querySelectorAll("[data-lv]").forEach(function(b){b.onclick=function(){S.lv=b.dataset.lv;welcome()}});
@@ -203,7 +423,8 @@ function welcome(){
 }
 
 function reading(){
-  decorate(S.topic); hud(); mood("","Read along. Hover over words!");
+  clearTimeout(S.tm);
+  decorate(T().theme); hud(); setTopBar("reading", "Reading passage"); mood("","Read along. Hover over words!");
   var L=T().lines.map(function(l,k){return '<p class="line" style="animation-delay:'+(k*1.1)+'s">'+words(l)+'</p>'}).join("");
   show('<div class="glass"><h2 class="mb-3 text-2xl font-bold">'+T().icon+' '+T().name+'</h2>'+L+
     '<button class="btn go mt-3" id="ready" style="opacity:0;animation:fade .6s forwards;animation-delay:'+(T().lines.length*1.1)+'s">I’m ready for questions</button></div>');
@@ -219,7 +440,7 @@ function panel(s){
 function renderQ(){
   clearTimeout(S.tm);
   var q=T().qs[S.i], n=T().qs.length, body="", label="";
-  hud(); mood("","Question "+(S.i+1)+" of "+n+". You can do it!");
+  hud(); setTopBar("question", "Question "+(S.i+1)+" of "+n); mood("","Question "+(S.i+1)+" of "+n+". You can do it!");
   if(q.t==="mc"){label="Multiple choice";
     body='<div class="grid gap-3">'+q.o.map(function(o,k){return '<button class="btn opt" data-k="'+k+'">'+o+'</button>'}).join("")+'</div>'}
   if(q.t==="tf"){label="True or false speed round ⚡";
@@ -312,7 +533,7 @@ function initSort(q){
 }
 
 function results(){
-  clearTimeout(S.tm); S.i=T().qs.length; hud(true);
+  clearTimeout(S.tm); S.i=T().qs.length; hud(true); setTopBar("results", "Results");
   var n=T().qs.length, max=n*LV[S.lv].pts, pct=S.score/max;
   var st=pct>=.9?3:pct>=.6?2:1;
   var stars=""; for(var k=0;k<3;k++) stars+='<span class="star" style="animation-delay:'+(.4+k*.45)+'s;'+(k<st?"":"filter:grayscale(1);opacity:.25!important")+'">⭐</span>';

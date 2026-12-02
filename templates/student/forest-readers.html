@@ -44,17 +44,23 @@ h1{font-size:2.3rem;line-height:1.1;color:var(--moss);font-weight:900}
 .big-btn.green:active{box-shadow:0 2px 0 #2f6b4f}
 
 /* Reading canvas */
-.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.step-label{font-weight:900;color:var(--moss);white-space:nowrap;font-size:1rem}
-.bar{flex:1;height:16px;background:#dfe9d8;border-radius:10px;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.back-btn{
+  background:var(--soft);color:var(--moss);font-weight:900;font-size:1.1rem;
+  width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 0 #c5d9bd;flex-shrink:0;transition:transform .08s,box-shadow .08s;
+}
+.back-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c5d9bd}
+.step-label{font-weight:900;color:var(--moss);white-space:nowrap;font-size:.95rem}
+.bar{flex:1;height:14px;background:#dfe9d8;border-radius:10px;overflow:hidden}
 .fill{height:100%;width:0;background:linear-gradient(90deg,var(--leaf),var(--firefly));border-radius:10px;transition:width .5s ease}
-.score-pill{background:var(--firefly);padding:6px 12px;border-radius:20px;font-weight:900;font-size:.95rem}
+.score-pill{background:var(--firefly);padding:6px 10px;border-radius:20px;font-weight:900;font-size:.9rem;white-space:nowrap}
 
 .story{
   background:#fff;border:3px solid var(--soft);border-radius:28px;padding:22px 18px;
   display:flex;align-items:center;gap:12px;box-shadow:0 6px 0 var(--soft);
 }
-.story p{flex:1;font-size:1.9rem;line-height:1.6;font-weight:800;color:var(--ink);letter-spacing:.02em}
+.story p{flex:1;font-size:1.85rem;line-height:1.5;font-weight:800;color:var(--ink);letter-spacing:.02em}
 .story u{text-decoration-color:var(--cap);text-decoration-thickness:5px;text-underline-offset:6px}
 .speak{
   width:64px;height:64px;border-radius:50%;font-size:1.9rem;background:var(--sky);color:#fff;
@@ -64,10 +70,10 @@ h1{font-size:2.3rem;line-height:1.1;color:var(--moss);font-weight:900}
 .speak.talking{animation:pulse .6s infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
 
-.question{margin:24px 4px 14px;font-size:1.3rem;font-weight:900;color:var(--moss);line-height:1.35}
+.question{margin:22px 4px 14px;font-size:1.25rem;font-weight:900;color:var(--moss);line-height:1.35}
 .choices{display:flex;flex-direction:column;gap:14px}
 .choice{
-  padding:18px;border-radius:22px;font-size:1.7rem;font-weight:900;color:#fff;
+  padding:18px;border-radius:22px;font-size:1.65rem;font-weight:900;color:#fff;
   box-shadow:0 7px 0 rgba(0,0,0,.22);transition:transform .08s,box-shadow .08s;
 }
 .choice:nth-child(1){background:var(--berry)}
@@ -77,7 +83,7 @@ h1{font-size:2.3rem;line-height:1.1;color:var(--moss);font-weight:900}
 .choice.wrong{animation:shake .45s;opacity:.55}
 .choice:disabled{cursor:default}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
-.hint{min-height:48px;margin-top:16px;text-align:center;font-weight:800;font-size:1.1rem;color:#8a5a00;
+.hint{min-height:48px;margin-top:16px;text-align:center;font-weight:800;font-size:1.05rem;color:#8a5a00;
   background:#fff3c4;border-radius:16px;padding:12px;visibility:hidden}
 .hint.show{visibility:visible}
 
@@ -128,7 +134,8 @@ h1{font-size:2.3rem;line-height:1.1;color:var(--moss);font-weight:900}
 
   <section id="game" class="screen">
     <div class="top">
-      <span class="step-label" id="stepLabel">Step 1 of 5</span>
+      <button class="back-btn" id="backBtn" aria-label="Go back">⬅</button>
+      <span class="step-label" id="stepLabel">1 / 55</span>
       <div class="bar"><div class="fill" id="fill"></div></div>
       <span class="score-pill" id="scorePill">⭐ 0</span>
     </div>
@@ -165,25 +172,68 @@ h1{font-size:2.3rem;line-height:1.1;color:var(--moss);font-weight:900}
 <script>
 (function(){
   var levels = [
-    {text:"A little fox sat on a <u>log</u>.", say:"A little fox sat on a log.",
-     q:"Which word rhymes with the underlined word?", answer:"dog", options:["dog","cat","sun"],
-     hint:"Log, log... say it with me. Which word ends the same way?"},
-    {text:"The owl can <u>see</u> the moon.", say:"The owl can see the moon.",
-     q:"Find the sight word from the story: see", answer:"see", options:["sea","see","saw"],
-     hint:"Look for the word with two e's."},
-    {text:"A frog sat in the <u>rain</u>.", say:"A frog sat in the rain.",
-     q:"Which word rhymes with the underlined word?", answer:"train", options:["bug","train","leaf"],
-     hint:"Rain, rain... which word sounds like it?"},
-    {text:"The bunny has a red hat.", say:"The bunny has a red hat.",
-     q:"What color is the hat?", answer:"red", options:["blue","green","red"],
-     hint:"Read the sentence again with the speaker."},
-    {text:"<u>We</u> can run to the tree.", say:"We can run to the tree.",
-     q:"Click the sight word from the story: we", answer:"we", options:["we","me","he"],
-     hint:"It's the first word in the sentence."}
+    {text:"A little fox sat on a <u>log</u>.", say:"A little fox sat on a log.", q:"Which word rhymes with the underlined word?", answer:"dog", options:["dog","cat","sun"], hint:"Log, log... say it with me. Which word ends the same way?"},
+    {text:"The owl can <u>see</u> the moon.", say:"The owl can see the moon.", q:"Find the sight word from the story: see", answer:"see", options:["sea","see","saw"], hint:"Look for the word with two e's."},
+    {text:"A frog sat in the <u>rain</u>.", say:"A frog sat in the rain.", q:"Which word rhymes with the underlined word?", answer:"train", options:["bug","train","leaf"], hint:"Rain, rain... which word sounds like it?"},
+    {text:"The bunny has a red hat.", say:"The bunny has a red hat.", q:"What color is the hat?", answer:"red", options:["blue","green","red"], hint:"Read the sentence again with the speaker."},
+    {text:"<u>We</u> can run to the tree.", say:"We can run to the tree.", q:"Click the sight word from the story: we", answer:"we", options:["we","me","he"], hint:"It's the first word in the sentence."},
+    
+    // 50 New Sentences
+    {text:"A big bear likes sweet <u>honey</u>.", say:"A big bear likes sweet honey.", q:"What does the bear like?", answer:"honey", options:["honey","rocks","sticks"], hint:"Listen to the last word in the sentence."},
+    {text:"The little <u>cat</u> chased a mouse.", say:"The little cat chased a mouse.", q:"Which word rhymes with the underlined word?", answer:"hat", options:["hat","pig","cup"], hint:"Cat, cat... it rhymes with something you wear on your head."},
+    {text:"<u>Look</u> at the bright yellow sun.", say:"Look at the bright yellow sun.", q:"Find the sight word from the story: look", answer:"look", options:["book","look","took"], hint:"It's the very first word."},
+    {text:"A tiny ant carried a big <u>leaf</u>.", say:"A tiny ant carried a big leaf.", q:"What did the ant carry?", answer:"leaf", options:["leaf","tree","pond"], hint:"Ants are strong! What is green and falls from trees?"},
+    {text:"The duck can <u>swim</u> in the pond.", say:"The duck can swim in the pond.", q:"What can the duck do?", answer:"swim", options:["fly","swim","dig"], hint:"Ducks love the water."},
+    {text:"<u>My</u> dog loves to play fetch.", say:"My dog loves to play fetch.", q:"Click the sight word from the story: my", answer:"my", options:["me","my","by"], hint:"It has two letters and starts with M."},
+    {text:"A brown <u>deer</u> ran through the woods.", say:"A brown deer ran through the woods.", q:"What color is the deer?", answer:"brown", options:["pink","brown","blue"], hint:"Read the second word carefully."},
+    {text:"The sleepy <u>bat</u> hangs upside down.", say:"The sleepy bat hangs upside down.", q:"Which word rhymes with the underlined word?", answer:"mat", options:["mat","dog","sun"], hint:"Bat, bat... ends with the 'at' sound."},
+    {text:"<u>You</u> can jump over the rock.", say:"You can jump over the rock.", q:"Find the sight word from the story: you", answer:"you", options:["yes","you","your"], hint:"Starts with Y and has three letters."},
+    {text:"Five green frogs sat on a <u>rock</u>.", say:"Five green frogs sat on a rock.", q:"How many frogs were there?", answer:"five", options:["two","five","ten"], hint:"Look at the first word in the story."},
+    {text:"The busy <u>bee</u> flew to the flower.", say:"The busy bee flew to the flower.", q:"Which word rhymes with the underlined word?", answer:"tree", options:["tree","car","book"], hint:"Bee, bee... rhymes with something tall in the forest."},
+    {text:"<u>The</u> wind blows the tall grass.", say:"The wind blows the tall grass.", q:"Click the sight word from the story: the", answer:"the", options:["the","this","that"], hint:"It is the first word in the sentence."},
+    {text:"A small <u>bug</u> crawled under a stone.", say:"A small bug crawled under a stone.", q:"Which word rhymes with the underlined word?", answer:"rug", options:["rug","cat","pen"], hint:"Bug, bug... ends with 'ug'."},
+    {text:"The squirrel hides nuts in a <u>tree</u>.", say:"The squirrel hides nuts in a tree.", q:"Where does the squirrel hide nuts?", answer:"tree", options:["tree","lake","shoe"], hint:"Read the last word of the sentence."},
+    {text:"<u>Go</u> down the path to the river.", say:"Go down the path to the river.", q:"Find the sight word from the story: go", answer:"go", options:["no","so","go"], hint:"Starts with G and means to move."},
+    {text:"A white <u>swan</u> glides on the water.", say:"A white swan glides on the water.", q:"What color is the swan?", answer:"white", options:["black","white","red"], hint:"Look at the second word."},
+    {text:"The happy <u>pig</u> rolled in the mud.", say:"The happy pig rolled in the mud.", q:"Which word rhymes with the underlined word?", answer:"wig", options:["wig","cow","hen"], hint:"Pig, pig... ends with 'ig'."},
+    {text:"<u>It</u> is fun to walk in the forest.", say:"It is fun to walk in the forest.", q:"Click the sight word from the story: it", answer:"it", options:["in","is","it"], hint:"Starts with I and ends with T."},
+    {text:"A gray wolf howls at the <u>moon</u>.", say:"A gray wolf howls at the moon.", q:"Which word rhymes with the underlined word?", answer:"spoon", options:["spoon","star","sun"], hint:"Moon, moon... rhymes with something you eat soup with."},
+    {text:"The <u>bird</u> built a nest with twigs.", say:"The bird built a nest with twigs.", q:"Who built a nest?", answer:"bird", options:["fish","bird","bear"], hint:"Animals with wings build nests."},
+    {text:"<u>Can</u> you hear the crickets sing?", say:"Can you hear the crickets sing?", q:"Find the sight word from the story: can", answer:"can", options:["car","cat","can"], hint:"The first word in the question."},
+    {text:"A red <u>hen</u> laid three white eggs.", say:"A red hen laid three white eggs.", q:"Which word rhymes with the underlined word?", answer:"pen", options:["pen","pig","fox"], hint:"Hen, hen... ends with 'en'."},
+    {text:"The turtle hides inside its hard <u>shell</u>.", say:"The turtle hides inside its hard shell.", q:"Which word rhymes with the underlined word?", answer:"bell", options:["bell","book","ball"], hint:"Shell, shell... rings like a..."},
+    {text:"<u>She</u> found a shiny acorn today.", say:"She found a shiny acorn today.", q:"Click the sight word from the story: she", answer:"she", options:["he","she","we"], hint:"The very first word in the sentence."},
+    {text:"Two little mice ate yellow <u>cheese</u>.", say:"Two little mice ate yellow cheese.", q:"What did the mice eat?", answer:"cheese", options:["apples","cheese","leaves"], hint:"Listen to the last word."},
+    {text:"The <u>sun</u> shines brightly on the hills.", say:"The sun shines brightly on the hills.", q:"Which word rhymes with the underlined word?", answer:"run", options:["run","sat","sit"], hint:"Sun, sun... rhymes with moving fast on your feet."},
+    {text:"<u>He</u> likes to climb the oak tree.", say:"He likes to climb the oak tree.", q:"Find the sight word from the story: he", answer:"he", options:["me","he","be"], hint:"Starts with H and has two letters."},
+    {text:"A spotted fawn sleeps in the <u>grass</u>.", say:"A spotted fawn sleeps in the grass.", q:"Where does the fawn sleep?", answer:"grass", options:["water","grass","sky"], hint:"It's green and grows on the ground."},
+    {text:"The big brown <u>dog</u> barked loudly.", say:"The big brown dog barked loudly.", q:"Which word rhymes with the underlined word?", answer:"frog", options:["frog","cat","bird"], hint:"Dog, dog... rhymes with a green hopping animal."},
+    {text:"<u>In</u> the cave lives a sleepy bear.", say:"In the cave lives a sleepy bear.", q:"Click the sight word from the story: in", answer:"in", options:["on","in","at"], hint:"The very first word."},
+    {text:"A blue <u>fish</u> swims fast in the brook.", say:"A blue fish swims fast in the brook.", q:"Which word rhymes with the underlined word?", answer:"dish", options:["dish","duck","deer"], hint:"Fish, fish... ends with 'ish'."},
+    {text:"The <u>goat</u> ate grass on the hill.", say:"The goat ate grass on the hill.", q:"Which word rhymes with the underlined word?", answer:"boat", options:["boat","bus","bike"], hint:"Goat, goat... floats on water."},
+    {text:"<u>To</u> the pond the ducks waddle.", say:"To the pond the ducks waddle.", q:"Find the sight word from the story: to", answer:"to", options:["do","so","to"], hint:"Starts with T and has two letters."},
+    {text:"A fluffy <u>sheep</u> has soft white wool.", say:"A fluffy sheep has soft white wool.", q:"Which word rhymes with the underlined word?", answer:"jeep", options:["jeep","car","van"], hint:"Sheep, sheep... ends with 'eep'."},
+    {text:"The <u>snail</u> carries its house on its back.", say:"The snail carries its house on its back.", q:"Which word rhymes with the underlined word?", answer:"tail", options:["tail","nose","ear"], hint:"Snail, snail... dogs wag their..."},
+    {text:"<u>Is</u> that a raccoon behind the bush?", say:"Is that a raccoon behind the bush?", q:"Click the sight word from the story: is", answer:"is", options:["it","in","is"], hint:"First word of the question."},
+    {text:"A tall <u>tree</u> gives shade on hot days.", say:"A tall tree gives shade on hot days.", q:"What gives shade?", answer:"tree", options:["rock","tree","cloud"], hint:"Look at the third word."},
+    {text:"The little <u>mouse</u> found a crumb.", say:"The little mouse found a crumb.", q:"Which word rhymes with the underlined word?", answer:"house", options:["house","horse","hound"], hint:"Mouse, mouse... rhymes with where people live."},
+    {text:"<u>Me</u> and my friend love hiking.", say:"Me and my friend love hiking.", q:"Find the sight word from the story: me", answer:"me", options:["my","me","we"], hint:"Starts with M and ends with E."},
+    {text:"A bright red <u>fox</u> hid in the den.", say:"A bright red fox hid in the den.", q:"Which word rhymes with the underlined word?", answer:"box", options:["box","bag","bed"], hint:"Fox, fox... ends with 'ox'."},
+    {text:"The cool <u>rain</u> helps the flowers grow.", say:"The cool rain helps the flowers grow.", q:"What helps flowers grow?", answer:"rain", options:["snow","rain","wind"], hint:"Water falling from the clouds."},
+    {text:"<u>Up</u> in the sky flies a big eagle.", say:"Up in the sky flies a big eagle.", q:"Click the sight word from the story: up", answer:"up", options:["on","up","us"], hint:"Opposite of down."},
+    {text:"A green <u>snake</u> slithers on the warm rock.", say:"A green snake slithers on the warm rock.", q:"Which word rhymes with the underlined word?", answer:"cake", options:["cake","pie","tart"], hint:"Snake, snake... sweet birthday treat!"},
+    {text:"The <u>cow</u> gives fresh milk every day.", say:"The cow gives fresh milk every day.", q:"Which word rhymes with the underlined word?", answer:"now", options:["now","new","not"], hint:"Cow, cow... ends with 'ow'."},
+    {text:"<u>At</u> night the stars shine very bright.", say:"At night the stars shine very bright.", q:"Find the sight word from the story: at", answer:"at", options:["an","as","at"], hint:"The first word in the sentence."},
+    {text:"A pink <u>worm</u> wiggles in the wet dirt.", say:"A pink worm wiggles in the wet dirt.", q:"Where does the worm wiggle?", answer:"dirt", options:["water","dirt","air"], hint:"Listen to the very last word."},
+    {text:"The fast <u>hare</u> won the forest race.", say:"The fast hare won the forest race.", q:"Which word rhymes with the underlined word?", answer:"bear", options:["bear","wolf","deer"], hint:"Hare, hare... rhymes with a big furry forest animal."},
+    {text:"<u>On</u> the branch sits a tiny bluebird.", say:"On the branch sits a tiny bluebird.", q:"Click the sight word from the story: on", answer:"on", options:["in","on","of"], hint:"First word in the sentence."},
+    {text:"A spotted <u>bug</u> landed on my nose.", say:"A spotted bug landed on my nose.", q:"Where did the bug land?", answer:"nose", options:["hand","nose","foot"], hint:"It's right in the middle of your face."},
+    {text:"The wise <u>owl</u> hoots in the dark night.", say:"The wise owl hoots in the dark night.", q:"Who hoots in the night?", answer:"owl", options:["owl","frog","fox"], hint:"Ollie is one of these!"}
   ];
 
   var $ = function(id){return document.getElementById(id)};
   var idx = 0, score = 0, tries = 0, firstTry = 0, locked = false, audioCtx = null;
+  var historyStack = []; // Tracks points and firstTry status per level for accurate undo/back
 
   function show(id){
     ["welcome","game","over"].forEach(function(s){$(s).classList.toggle("active", s===id)});
@@ -227,7 +277,7 @@ h1{font-size:2.3rem;line-height:1.1;color:var(--moss);font-weight:900}
   function render(){
     var L = levels[idx];
     tries = 0; locked = false;
-    $("stepLabel").textContent = "Step " + (idx+1) + " of " + levels.length;
+    $("stepLabel").textContent = (idx+1) + " / " + levels.length;
     $("fill").style.width = (idx/levels.length*100) + "%";
     $("scorePill").textContent = "⭐ " + score;
     $("storyText").innerHTML = L.text;
@@ -249,13 +299,16 @@ h1{font-size:2.3rem;line-height:1.1;color:var(--moss);font-weight:900}
     if(word === L.answer){
       locked = true;
       var pts = tries === 0 ? 10 : 5;
-      if(tries === 0) firstTry++;
+      var gotFirstTry = (tries === 0);
+      if(gotFirstTry) firstTry++;
       score += pts;
+      historyStack[idx] = { pts: pts, firstTry: gotFirstTry };
+
       $("scorePill").textContent = "⭐ " + score;
       $("fill").style.width = ((idx+1)/levels.length*100) + "%";
       var praises = ["Great reading!","You did it!","Hoot hoot hooray!","Super reader!","Wonderful!"];
       $("praise").textContent = praises[idx % praises.length];
-      $("pointsMsg").textContent = "+" + pts + " points" + (tries===0 ? " for getting it first try!" : "");
+      $("pointsMsg").textContent = "+" + pts + " points" + (gotFirstTry ? " for getting it first try!" : "");
       $("nextBtn").textContent = idx === levels.length-1 ? "See My Results" : "Next Level";
       $("overlay").classList.add("show");
       beep(true);
@@ -269,6 +322,22 @@ h1{font-size:2.3rem;line-height:1.1;color:var(--moss);font-weight:900}
       var h = $("hint");
       h.textContent = "Not quite. Try again! " + L.hint;
       h.classList.add("show");
+    }
+  }
+
+  function goBack(){
+    window.speechSynthesis && window.speechSynthesis.cancel();
+    if(idx === 0){
+      show("welcome");
+    } else {
+      idx--;
+      // Revert score from the previous level so points aren't farmed
+      if(historyStack[idx]){
+        score -= historyStack[idx].pts;
+        if(historyStack[idx].firstTry) firstTry--;
+        historyStack[idx] = null;
+      }
+      render();
     }
   }
 
@@ -298,7 +367,7 @@ h1{font-size:2.3rem;line-height:1.1;color:var(--moss);font-weight:900}
   }
 
   function start(){
-    idx = 0; score = 0; firstTry = 0;
+    idx = 0; score = 0; firstTry = 0; historyStack = [];
     show("game"); render();
   }
 
@@ -306,6 +375,7 @@ h1{font-size:2.3rem;line-height:1.1;color:var(--moss);font-weight:900}
     try{audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)()}catch(e){}
     start();
   });
+  $("backBtn").addEventListener("click", goBack);
   $("againBtn").addEventListener("click", start);
   $("speakBtn").addEventListener("click", function(){speak(levels[idx].say, this)});
   $("nextBtn").addEventListener("click", function(){
